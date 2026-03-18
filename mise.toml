@@ -38,7 +38,7 @@ depends = ["lint", "typecheck", "test"]
 
 [tasks.clean]
 description = "Remove generated runtime data, caches, and local build artifacts"
-run = "rm -rf var .pytest_cache .ruff_cache .mypy_cache .uv-cache .coverage coverage.xml build dist src/*.egg-info src/*/*.egg-info __pycache__ tests/__pycache__ src/spark_poc/__pycache__"
+run = "rm -rf var notebooks/var .pytest_cache .ruff_cache .mypy_cache .uv-cache .hypothesis .tox .nox .cache htmlcov .coverage coverage.xml build dist src/*.egg-info src/*/*.egg-info __pycache__ tests/__pycache__ src/spark_poc/__pycache__ notebooks/.ipynb_checkpoints"
 
 [tasks.clean-data]
 description = "Remove generated Spark and workspace data only"
@@ -48,6 +48,10 @@ run = "rm -rf var"
 description = "Reset generated local state and rebuild the workspace with a smoke run"
 depends = ["clean"]
 run = "uv run python -m spark_poc.smoke"
+
+[tasks.teardown]
+description = "Rip the project back to a near-fresh-clone state by removing generated local state, caches, notebook artifacts, and the virtualenv"
+run = "rm -rf .venv var notebooks/var .pytest_cache .ruff_cache .mypy_cache .uv-cache .hypothesis .tox .nox .cache htmlcov .coverage coverage.xml build dist src/*.egg-info src/*/*.egg-info __pycache__ tests/__pycache__ src/spark_poc/__pycache__ notebooks/.ipynb_checkpoints && echo 'teardown complete'"
 
 [tasks.seed-raw]
 description = "Seed the local lakehouse raw zone with the tracked sample CSV"

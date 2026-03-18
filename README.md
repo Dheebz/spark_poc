@@ -9,6 +9,7 @@ Start with the usage guide: [docs/USAGE.md](/Users/dheebz/Workspace/spark_poc/do
 - `mise` manages the local toolchain for Python 3.10 and Java 11.
 - `pyspark` runs a local Spark session with warehouse and metastore state kept inside the repo.
 - `spark_poc.workspace.bootstrap_local_synapse()` creates a local workspace shape with repo-local lakehouse-style folders and a default Spark database.
+- snapshot-aware parquet datasets can be written and read back `as of` a UTC timestamp without introducing Delta/Iceberg
 - `ruff` handles formatting and linting.
 - `ty` handles static type checking.
 - `pytest` runs a smoke test against the workspace bootstrap.
@@ -33,6 +34,7 @@ mise run lab
 mise run seed-raw
 mise run spark-smoke
 mise run reset
+mise run teardown
 ```
 
 For the full setup, command reference, workflow, reset/cleanup flow, and customization guide, read [docs/USAGE.md](/Users/dheebz/Workspace/spark_poc/docs/USAGE.md).

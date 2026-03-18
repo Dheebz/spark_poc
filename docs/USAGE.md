@@ -71,6 +71,7 @@ mise run check
 mise run clean-data
 mise run clean
 mise run reset
+mise run teardown
 ```
 
 What each one is for:
@@ -86,6 +87,7 @@ What each one is for:
 - `mise run clean-data` removes generated Spark workspace data under `var/`
 - `mise run clean` removes generated workspace data, Python caches, and local build artifacts
 - `mise run reset` clears generated state and rebuilds the local workspace with a smoke run
+- `mise run teardown` removes generated state plus `.venv` so the repo is close to a fresh clone again
 
 ## Core Usage Pattern
 
@@ -105,6 +107,24 @@ That gives you:
 - `workspace.path_for(zone, *parts)`, a consistent way to build local storage paths
 - `workspace.table_name(name)`, a consistent way to refer to tables in the default database
 - `workspace.write_parquet(...)`, a convenience method for writing data into one of the local lakehouse zones
+- `workspace.write_snapshot_parquet(...)`, a parquet-only snapshot writer that preserves prior versions
+- `workspace.read_snapshot_as_of(...)`, a helper for reconstructing a dataset at a UTC point in time
+- `workspace.ensure_parquet_table(...)`, a helper that creates a parquet-backed table once and then refreshes it
+
+## Snapshot Model
+
+This template uses native parquet for snapshot-aware datasets.
+
+That means:
+
+- snapshots are stored as parquet files, not Delta/Iceberg tables
+- changed rows get a new version with `effective_from_utc`
+- superseded rows get `effective_to_utc`
+- unchanged rows are left as-is
+- parquet-backed tables are refreshed in place instead of being dropped and recreated
+- as-of reads filter the parquet history using those metadata columns
+
+This is enough to answer questions like "what did this dataset look like on date N?" without introducing a heavier table format.
 
 ## Sample Dataset
 
@@ -188,7 +208,7 @@ The intended notebook structure is:
 6. aggregate and publish `serving`
 7. explicit `spark.stop()` at the end
 
-This gives you a local analogue of the usual Synapse notebook flow where `spark` is the central runtime object and data is staged across storage zones.
+This gives you a local analogue of the usual Synapse notebook flow where `spark` is the central runtime object and data is staged across storage zones. The notebook writes snapshot-aware parquet datasets for `curated` and `serving`, then reads them back `as of` the current UTC run timestamp.
 
 ## Customising The Template
 
