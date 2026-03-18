@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spark-poc"
+version = "0.1.0"
+description = "Local Spark development environment shaped for Azure Synapse-style workloads."
+readme = "README.md"
+requires-python = ">=3.10,<3.11"
+dependencies = [
+  "pyspark==3.5.5",
+]
+
+[project.optional-dependencies]
+dev = [
+  "ipykernel==6.29.5",
+  "jupyterlab==4.4.2",
+  "pytest==8.4.0",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "I",
+  "B",
+  "UP",
+]
+
+[tool.ty.src]
+include = ["src", "tests"]
+exclude = [
+  ".venv",
+  "build",
+  "dist",
+]

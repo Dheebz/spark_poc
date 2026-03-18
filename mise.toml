@@ -1,0 +1,43 @@
+[tools]
+python = "3.10.14"
+java = "temurin-11.0.27+6"
+uv = "0.10.7"
+
+[env]
+SPARK_LOCAL_IP = "127.0.0.1"
+
+[tasks.install]
+description = "Create the project environment and install dependencies with uv"
+run = "uv sync --extra dev"
+
+[tasks.format]
+description = "Format the codebase with Ruff"
+run = "uv run ruff format src tests"
+
+[tasks.lint]
+description = "Run Ruff lint checks"
+run = "uv run ruff check src tests"
+
+[tasks.lint-fix]
+description = "Run Ruff lint checks with autofix"
+run = "uv run ruff check --fix src tests"
+
+[tasks.typecheck]
+description = "Run ty against source and tests"
+run = "uv run ty check --respect-ignore-files src tests"
+
+[tasks.test]
+description = "Run the test suite"
+run = "uv run pytest"
+
+[tasks.check]
+description = "Run lint, type checks, and tests"
+depends = ["lint", "typecheck", "test"]
+
+[tasks.spark-smoke]
+description = "Start and stop the local Spark session helper"
+run = "uv run python -m spark_poc.smoke"
+
+[tasks.lab]
+description = "Open JupyterLab for local Spark notebook work"
+run = "uv run jupyter lab"
