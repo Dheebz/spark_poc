@@ -5,6 +5,8 @@ uv = "0.10.7"
 
 [env]
 SPARK_LOCAL_IP = "127.0.0.1"
+PYTHONDONTWRITEBYTECODE = "1"
+UV_CACHE_DIR = ".uv-cache"
 
 [tasks.install]
 description = "Create the project environment and install dependencies with uv"
@@ -28,11 +30,28 @@ run = "uv run ty check --respect-ignore-files src tests"
 
 [tasks.test]
 description = "Run the test suite"
-run = "uv run pytest"
+run = "uv run pytest -vv"
 
 [tasks.check]
 description = "Run lint, type checks, and tests"
 depends = ["lint", "typecheck", "test"]
+
+[tasks.clean]
+description = "Remove generated runtime data, caches, and local build artifacts"
+run = "rm -rf var .pytest_cache .ruff_cache .mypy_cache .uv-cache .coverage coverage.xml build dist src/*.egg-info src/*/*.egg-info __pycache__ tests/__pycache__ src/spark_poc/__pycache__"
+
+[tasks.clean-data]
+description = "Remove generated Spark and workspace data only"
+run = "rm -rf var"
+
+[tasks.reset]
+description = "Reset generated local state and rebuild the workspace with a smoke run"
+depends = ["clean"]
+run = "uv run python -m spark_poc.smoke"
+
+[tasks.seed-raw]
+description = "Seed the local lakehouse raw zone with the tracked sample CSV"
+run = "uv run python -m spark_poc.seed_raw"
 
 [tasks.spark-smoke]
 description = "Start and stop the local Spark session helper"

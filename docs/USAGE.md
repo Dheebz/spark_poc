@@ -53,6 +53,7 @@ What those commands do:
 
 - `mise install` installs the pinned toolchain versions
 - `mise run install` creates `.venv` and installs Python dependencies with `uv`
+- all `mise run ...` commands in this repo assume you are in this repo root
 
 ## Day-To-Day Commands
 
@@ -61,22 +62,30 @@ Use these from the repo root:
 ```bash
 mise run lab
 mise run spark-smoke
+mise run seed-raw
 mise run format
 mise run lint
 mise run typecheck
 mise run test
 mise run check
+mise run clean-data
+mise run clean
+mise run reset
 ```
 
 What each one is for:
 
 - `mise run lab` starts JupyterLab for notebook work
 - `mise run spark-smoke` boots the local workspace and writes a small parquet output
+- `mise run seed-raw` copies the tracked sample CSV into the local lakehouse `raw` zone
 - `mise run format` formats Python code with Ruff
 - `mise run lint` runs Ruff lint checks
 - `mise run typecheck` runs `ty`
 - `mise run test` runs `pytest`
 - `mise run check` runs lint, type checks, and tests together
+- `mise run clean-data` removes generated Spark workspace data under `var/`
+- `mise run clean` removes generated workspace data, Python caches, and local build artifacts
+- `mise run reset` clears generated state and rebuilds the local workspace with a smoke run
 
 ## Core Usage Pattern
 
@@ -97,6 +106,24 @@ That gives you:
 - `workspace.table_name(name)`, a consistent way to refer to tables in the default database
 - `workspace.write_parquet(...)`, a convenience method for writing data into one of the local lakehouse zones
 
+## Sample Dataset
+
+The repo includes a tracked 10-row CSV at [sample_data/raw/customers.csv](/Users/dheebz/Workspace/spark_poc/sample_data/raw/customers.csv).
+
+To materialize that into the local lakehouse `raw` zone, run:
+
+```bash
+mise run seed-raw
+```
+
+That writes the file to:
+
+```text
+var/synapse/lakehouse/raw/customers/customers.csv
+```
+
+This gives the notebook and any sample jobs a stable starting dataset that can progress through `raw`, `curated`, and `serving`.
+
 ## Reading And Writing Data
 
 ### File-oriented workflow
@@ -110,9 +137,9 @@ from spark_poc.workspace import bootstrap_local_synapse
 workspace = bootstrap_local_synapse(DEFAULT_SETTINGS)
 spark = workspace.spark
 
-input_path = workspace.path_for("raw", "customers")
+input_path = workspace.path_for("raw", "customers", "customers.csv")
 output_path = workspace.write_parquet(
-    spark.read.json(str(input_path)),
+    spark.read.option("header", True).option("inferSchema", True).csv(str(input_path)),
     "curated",
     "customers_curated",
 )
@@ -155,10 +182,11 @@ The intended notebook structure is:
 
 1. parameters and run metadata
 2. workspace bootstrap
-3. source ingestion
-4. transforms
-5. file or table output
-6. explicit `spark.stop()` at the end
+3. seed the tracked sample CSV into `raw`
+4. read source data from `raw`
+5. transform and write `curated`
+6. aggregate and publish `serving`
+7. explicit `spark.stop()` at the end
 
 This gives you a local analogue of the usual Synapse notebook flow where `spark` is the central runtime object and data is staged across storage zones.
 
@@ -231,6 +259,7 @@ Check:
 - you ran `mise install`
 - you ran `mise run install`
 - you are starting commands from the repo root
+- `mise tasks` shows the repo tasks you expect
 
 ### Tables or files go to unexpected locations
 

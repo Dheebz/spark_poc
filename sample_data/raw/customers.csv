@@ -1,0 +1,11 @@
+customer_id,customer_name,status,region,segment,signup_date,monthly_revenue
+1,Alice,active,APAC,enterprise,2024-01-10,1200
+2,Bob,inactive,EMEA,smb,2023-11-21,0
+3,Carol,active,NA,mid-market,2024-02-14,850
+4,Diego,active,APAC,smb,2024-03-01,300
+5,Emma,inactive,NA,enterprise,2023-08-19,0
+6,Farah,active,EMEA,enterprise,2024-01-27,1450
+7,Gabe,active,NA,smb,2024-02-03,220
+8,Hana,inactive,APAC,mid-market,2023-10-30,0
+9,Ivy,active,EMEA,mid-market,2024-02-20,640
+10,Jules,active,NA,enterprise,2024-03-05,1730

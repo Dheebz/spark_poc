@@ -2,7 +2,7 @@
 
 Template repo for building a local, virtualised Azure Synapse-style Spark workspace on a workstation.
 
-Start with the usage guide:
+Start with the usage guide: [docs/USAGE.md](/Users/dheebz/Workspace/spark_poc/docs/USAGE.md).
 
 ## What this sets up
 
@@ -20,6 +20,7 @@ This is not a full Synapse emulator. It gives you a predictable local Spark envi
 ```bash
 mise install
 mise run install
+mise run seed-raw
 mise run spark-smoke
 ```
 
@@ -29,10 +30,12 @@ mise run spark-smoke
 
 ```bash
 mise run lab
+mise run seed-raw
 mise run spark-smoke
+mise run reset
 ```
 
-For the full setup, command reference, workflow, and customization guide, read [docs/USAGE.md](/./spark_poc/docs/USAGE.md).
+For the full setup, command reference, workflow, reset/cleanup flow, and customization guide, read [docs/USAGE.md](/Users/dheebz/Workspace/spark_poc/docs/USAGE.md).
 
 ## Notebook workflow
 
@@ -43,16 +46,20 @@ mise run lab
 ```
 
 Then open [notebooks/01_synapse_style_starter.ipynb](/./spark_poc/notebooks/01_synapse_style_starter.ipynb). The notebook is structured to resemble a Synapse Spark notebook, but it writes data locally under repo-managed paths.
+Then open [notebooks/01_synapse_style_starter.ipynb](/Users/dheebz/Workspace/spark_poc/notebooks/01_synapse_style_starter.ipynb). The notebook seeds the sample CSV into `raw`, transforms it into `curated`, and publishes a summary into `serving`.
 
 ## Project layout
 
 ```text
 docs/
   USAGE.md          How to use the template
+sample_data/
+  raw/customers.csv Tracked source dataset for the notebook/demo flow
 src/spark_poc/
   settings.py        Local Spark and workspace configuration
   spark.py           Spark session factory
   workspace.py       Synapse-style local workspace bootstrap/helper
+  seed.py            Seed helpers for tracked sample data
   smoke.py           Simple entrypoint for manual verification
 notebooks/
   01_synapse_style_starter.ipynb
